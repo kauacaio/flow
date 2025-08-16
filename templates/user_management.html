@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Utilizadores | GreennFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-background: #f8f8f8;
+            --color-surface: #ffffff;
+            --color-text-primary: #1c1c1e;
+            --color-text-secondary: #8e8e93;
+            --color-brand: #0056b3;
+            --color-brand-dark: #003366;
+            --color-divider: #e5e5ea;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-primary);
+        }
+        .navbar {
+            background-color: var(--color-surface);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .nav-brand {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--color-brand);
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-item {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-item:hover {
+            color: var(--color-brand);
+        }
+        .nav-item.active {
+            color: var(--color-brand);
+        }
+        .nav-item.active::after {
+            content: '';
+            display: block;
+            width: 25px;
+            height: 2px;
+            background: var(--color-brand);
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+        .admin-header h1 {
+            font-size: 2.2em;
+            margin: 0;
+            color: var(--color-brand);
+        }
+        .admin-section {
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+            margin-bottom: 40px;
+        }
+        .table-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .table-controls input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--color-divider);
+            width: 300px;
+            transition: box-shadow 0.3s ease;
+        }
+        .table-controls input:focus {
+            box-shadow: 0 0 5px rgba(0, 86, 179, 0.5);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--color-divider);
+            text-align: left;
+            font-size: 0.9em;
+        }
+        th {
+            background-color: #fafafa;
+            color: var(--color-text-primary);
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .btn {
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        .btn-edit {
+            background-color: var(--color-brand);
+            color: white;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-add {
+            background-color: var(--color-brand);
+            color: white;
+            padding: 12px 24px;
+            font-size: 1em;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.2);
+            backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background-color: var(--color-surface);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            width: 90%;
+            max-width: 600px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--color-divider);
+            padding-bottom: 15px;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: var(--color-brand);
+        }
+        .close-btn {
+            color: var(--color-text-secondary);
+            float: right;
+            font-size: 30px;
+            font-weight: 300;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--color-divider);
+            border-radius: 5px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--color-brand);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background-color: var(--color-brand);
+            color: white;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .table-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-brand">GreennFlow</div>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-item">Chat</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-item">Dashboard</a>
+            <a href="{{ url_for('admin_panel') }}" class="nav-item">Políticas</a>
+            <a href="{{ url_for('user_management') }}" class="nav-item active">Usuários</a>
+            <a href="{{ url_for('logout') }}" class="nav-item">Sair</a>
+        </div>
+    </div>
+    
+    <div class="content-wrapper">
+        <div class="admin-header">
+            <h1>Gestão de Utilizadores</h1>
+            <span>Bem-vindo, {{ user.username }}!</span>
+        </div>
+        <div class="admin-section">
+            <div class="table-controls">
+                <a href="#" id="add-user-btn" class="btn-add">Adicionar Novo Usuário</a>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome de Utilizador</th>
+                            <th>Email</th>
+                            <th>Permissão</th>
+                            <th>Data de Criação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.role }}</td>
+                            <td>{{ user.created_at }}</td>
+                            <td>
+                                <a href="#" class="btn btn-edit" data-user-id="{{ user.id }}" data-username="{{ user.username }}" data-email="{{ user.email }}" data-role="{{ user.role }}">Editar</a>
+                                <a href="#" class="btn btn-delete" data-user-id="{{ user.id }}" data-username="{{ user.username }}">Apagar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Novo Utilizador</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <form id="add-user-form">
+                <div class="form-group">
+                    <label for="new-username">Nome de Utilizador</label>
+                    <input type="text" id="new-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-email">Email</label>
+                    <input type="email" id="new-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">Senha</label>
+                    <input type="password" id="new-password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-role">Nível de Permissão</label>
+                    <select id="new-role" name="role">
+                        <option value="starter">Starter</option>
+                        <option value="basic">Basic</option>
+                        <option value="admin">Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Adicionar Utilizador</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="edit-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Utilizador</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <form id="edit-user-form">
+                <input type="hidden" id="edit-user-id" name="id">
+                <div class="form-group">
+                    <label for="edit-username">Nome de Utilizador</label>
+                    <input type="text" id="edit-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-email">Email</label>
+                    <input type="email" id="edit-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-role">Nível de Permissão</label>
+                    <select id="edit-role" name="role">
+                        <option value="super_admin">Super Admin</option>
+                        <option value="admin">Admin</option>
+                        <option value="starter">Starter</option>
+                        <option value="basic">Basic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-password">Redefinir Senha (deixe em branco para não alterar)</label>
+                    <input type="password" id="edit-password" name="password">
+                </div>
+                <button type="submit" class="btn-submit">Atualizar Utilizador</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const addUserModal = document.getElementById("add-user-modal");
+            const addUserBtn = document.getElementById("add-user-btn");
+            const addForm = document.getElementById("add-user-form");
+
+            const editUserModal = document.getElementById("edit-user-modal");
+            const editForm = document.getElementById("edit-user-form");
+
+            document.querySelectorAll('.close-btn').forEach(btn => {
+                btn.onclick = () => { 
+                    addUserModal.style.display = "none";
+                    editUserModal.style.display = "none";
+                };
+            });
+            window.onclick = function(event) {
+                if (event.target == addUserModal) addUserModal.style.display = "none";
+                if (event.target == editUserModal) editUserModal.style.display = "none";
+            }
+            
+            addUserBtn.onclick = function(event) {
+                event.preventDefault();
+                addUserModal.style.display = "block";
+            };
+
+            addForm.addEventListener("submit", function(event) {
+                event.preventDefault();
+                const formData = new FormData(addForm);
+                const data = Object.fromEntries(formData.entries());
+
+                fetch("{{ url_for('add_user') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                }).then(response => response.json()).then(result => {
+                    alert(result.message);
+                    if (result.success) location.reload();
+                });
+            });
+
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.onclick = function(event) {
+                    event.preventDefault();
+                    const userId = this.getAttribute('data-user-id');
+                    const username = this.getAttribute('data-username');
+                    const email = this.getAttribute('data-email');
+                    const role = this.getAttribute('data-role');
+
+                    document.getElementById('edit-user-id').value = userId;
+                    document.getElementById('edit-username').value = username;
+                    document.getElementById('edit-email').value = email;
+                    document.getElementById('edit-role').value = role;
+                    editUserModal.style.display = "block";
+                };
+            });
+
+            editForm.addEventListener("submit", function(event) {
+                event.preventDefault();
+                const formData = new FormData(editForm);
+                const data = Object.fromEntries(formData.entries());
+                data.id = parseInt(data.id);
+
+                fetch("{{ url_for('edit_user') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                }).then(response => response.json()).then(result => {
+                    alert(result.message);
+                    if (result.success) location.reload();
+                });
+            });
+
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.onclick = function(event) {
+                    event.preventDefault();
+                    if (!confirm('Tem certeza que deseja apagar este usuário?')) {
+                        return;
+                    }
+
+                    const userId = this.getAttribute('data-user-id');
+                    const data = { id: parseInt(userId) };
+
+                    fetch("{{ url_for('delete_user') }}", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(data)
+                    }).then(response => response.json()).then(result => {
+                        alert(result.message);
+                        if (result.success) location.reload();
+                    });
+                };
+            });
+        });
+    </script>
+</body>
+</html>

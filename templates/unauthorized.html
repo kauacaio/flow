@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso Negado | GreennFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-background: #f8f8f8;
+            --color-surface: #ffffff;
+            --color-text-primary: #1c1c1e;
+            --color-text-secondary: #8e8e93;
+            --color-brand: #dc3545; /* Usando um vermelho para indicar atenção */
+            --color-brand-dark: #b82b39;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        .unauthorized-container {
+            max-width: 600px;
+            padding: 40px;
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            opacity: 0;
+            animation: fadeInUp 1s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .unauthorized-container .icon {
+            font-size: 3em;
+            color: var(--color-brand);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--color-brand);
+        }
+
+        p {
+            font-size: 1.1em;
+            font-weight: 400;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .btn-back {
+            padding: 12px 30px;
+            background-color: var(--color-brand);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background-color: var(--color-brand-dark);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="unauthorized-container">
+        <div class="icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h1>Ops!</h1>
+        <p>Você não tem acesso a esta página.</p>
+        <p>Se você acredita que isso é um erro, por favor, solicite acesso ao seu administrador.</p>
+        <a href="{{ url_for('index') }}" class="btn-back">Voltar para o Chat</a>
+    </div>
+</body>
+</html>

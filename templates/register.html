@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registar | GreennFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-background: #f8f8f8;
+            --color-surface: #ffffff;
+            --color-text-primary: #1c1c1e;
+            --color-text-secondary: #8e8e93;
+            --color-brand: #0056b3;
+            --color-brand-dark: #003366;
+            --color-divider: #e5e5ea;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .split-screen-container {
+            display: flex;
+            width: 90%;
+            max-width: 1100px;
+            height: 90vh;
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+            position: relative;
+        }
+        .form-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        .background-section {
+            flex: 1;
+            background: linear-gradient(-45deg, #003366, #1c1c1e, #003366, #1c1c1e);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+        .story-content {
+            opacity: 1;
+            transition: opacity 0.8s ease-in-out;
+        }
+        .logo-flow {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #f0f2f5;
+        }
+        .story-text {
+            font-size: 1.2em;
+            font-weight: 300;
+            margin: 0;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        .form-card {
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+        }
+        .card-header {
+            margin-bottom: 25px;
+        }
+        .card-header h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin: 0;
+        }
+        .card-header p {
+            color: var(--color-text-secondary);
+            margin: 5px 0 0;
+            font-size: 0.9em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-divider);
+            box-sizing: border-box;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+            font-size: 1em;
+            color: var(--color-text-primary);
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-brand);
+            box-shadow: 0 0 0 3px rgba(10, 122, 255, 0.1);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background-color: var(--color-brand);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .btn-submit:hover {
+            background-color: var(--color-brand-dark);
+            transform: translateY(-2px);
+        }
+        .card-footer {
+            margin-top: 25px;
+            font-size: 0.9em;
+            color: var(--color-text-secondary);
+        }
+        .card-footer a {
+            color: var(--color-brand);
+            text-decoration: none;
+            font-weight: 600;
+            transition: text-decoration 0.2s ease;
+        }
+        .card-footer a:hover {
+            text-decoration: underline;
+        }
+        .flash-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 0.9em;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+        .flash-message.success {
+            background-color: #e6f7e9;
+            color: #19692c;
+            border: 1px solid #c8e6ca;
+        }
+        .flash-message.danger {
+            background-color: #ffe6e6;
+            color: #990000;
+            border: 1px solid #ffc8c8;
+        }
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @media (max-width: 768px) {
+            .split-screen-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 90vh;
+            }
+            .background-section {
+                display: none;
+            }
+            .form-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-screen-container">
+        <div class="form-section">
+            <div class="form-card">
+                <div class="card-header">
+                    <h2>Crie sua conta</h2>
+                    <p>Junte-se à revolução da gestão de processos.</p>
+                </div>
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="flash-message {{ category }}">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('register') }}" method="post" id="register-form">
+                    <div class="form-group">
+                        <label for="username">Usuário</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Registar</button>
+                </form>
+                <p class="card-footer">Já tem uma conta? <a href="{{ url_for('login') }}">Entre aqui.</a></p>
+            </div>
+        </div>
+        <div class="background-section">
+            <div class="story-content" id="story-content">
+                <h1 class="logo-flow">GreennFlow</h1>
+                <p class="story-text">
+                    O primeiro passo para o sucesso é a organização. Estamos aqui para ajudar a criar a cultura e os processos que sua equipe precisa para crescer.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const form = document.getElementById('register-form');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const storyContent = document.getElementById('story-content');
+            
+            const messages = {
+                'initial': `
+                    <h1 class="logo-flow">GreennFlow</h1>
+                    <p class="story-text">O primeiro passo para o sucesso é a organização. Estamos aqui para ajudar a criar a cultura e os processos que sua equipe precisa para crescer.</p>
+                `,
+                'username-focus': `
+                    <h1 class="logo-flow">GreennFlow</h1>
+                    <p class="story-text">Criar processos e uma cultura de excelência não precisa ser um desafio. Com a tecnologia certa, você transforma o complexo em algo simples e escalável.</p>
+                `,
+                'email-focus': `
+                    <h1 class="logo-flow">GreennFlow</h1>
+                    <p class="story-text">Acreditamos em um futuro onde a inteligência artificial trabalha para o seu negócio, desburocratizando a rotina e liberando o potencial da sua equipe.</p>
+                `,
+                'password-focus': `
+                    <h1 class="logo-flow">GreennFlow</h1>
+                    <p class="story-text">Acreditamos em um futuro onde a inteligência artificial trabalha para o seu negócio, desburocratizando a rotina e liberando o potencial da sua equipe.</p>
+                `,
+                'final': `
+                    <h3 class="logo-flow">Valeu!</h3>
+                    <p class="story-text">Você escolheu o simples, o rápido e o inteligente. Sua jornada com o GreennFlow começa agora.</p>
+                `
+            };
+
+            function updateStory(state) {
+                storyContent.style.opacity = '0';
+                setTimeout(() => {
+                    storyContent.innerHTML = messages[state];
+                    storyContent.style.opacity = '1';
+                }, 800);
+            }
+
+            usernameInput.addEventListener('focus', () => updateStory('username-focus'));
+            emailInput.addEventListener('focus', () => updateStory('email-focus'));
+            passwordInput.addEventListener('focus', () => updateStory('password-focus'));
+            
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                updateStory('final');
+                setTimeout(() => {
+                    form.submit();
+                }, 3000); 
+            });
+            
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    setTimeout(() => message.style.display = 'none', 500);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

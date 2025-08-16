@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreennFlow AI Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-background: #fcfcfc;
+            --color-surface: #ffffff;
+            --color-text-primary: #1c1c1e;
+            --color-text-secondary: #8e8e93;
+            --color-brand: #0a7aff;
+            --color-brand-dark: #0056b3;
+            --color-user-bubble: #0a7aff;
+            --color-assistant-bubble: #e9e9eb;
+            --color-divider: #e5e5ea;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-primary);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        .header-brand {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .header-menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.4em;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: color 0.2s ease;
+            z-index: 1;
+        }
+        .header-menu-btn:hover {
+            color: var(--color-brand);
+        }
+
+        .chat-main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 20px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-message {
+            text-align: center;
+            font-size: 1.2em;
+            color: var(--color-text-secondary);
+            padding-top: 100px;
+        }
+        .chat-box {
+            width: 100%;
+            max-width: 768px;
+            overflow-y: auto;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .message {
+            margin-bottom: 12px;
+            display: flex;
+            animation: fadeIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .user-message {
+            justify-content: flex-end;
+        }
+        .user-message .message-bubble {
+            background-color: var(--color-user-bubble);
+            color: white;
+            border-radius: 18px 18px 6px 18px;
+            padding: 12px 18px;
+            max-width: 65%;
+            word-wrap: break-word;
+        }
+        .assistant-message {
+            justify-content: flex-start;
+        }
+        .assistant-message .message-bubble {
+            background-color: var(--color-assistant-bubble);
+            color: var(--color-text-primary);
+            border-radius: 18px 18px 18px 6px;
+            padding: 12px 18px;
+            max-width: 65%;
+            word-wrap: break-word;
+        }
+        .chat-input {
+            width: 100%;
+            max-width: 768px;
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background-color: var(--color-surface);
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-top: 20px;
+        }
+        .chat-input input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            font-size: 1em;
+            color: var(--color-text-primary);
+            padding-right: 10px;
+        }
+        .chat-input .integrated-btn {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: color 0.2s ease;
+            margin-left: 10px;
+        }
+        .chat-input .integrated-btn:hover {
+            color: var(--color-brand);
+        }
+        .chat-input .mic-btn {
+            color: var(--color-brand);
+        }
+        .chat-input .mic-btn.recording {
+            color: #34c759;
+            animation: pulse 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+        }
+        .assistant-message .audio-btn {
+            background-color: var(--color-assistant-bubble);
+            color: var(--color-text-secondary);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            margin-left: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .assistant-message .audio-btn:hover {
+            background-color: #d1d1d6;
+            color: var(--color-text-primary);
+        }
+        .loading-bubble {
+            display: flex;
+            align-items: center;
+        }
+        .loading-bubble span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-text-secondary);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: dot-pulse 1s infinite;
+        }
+        .loading-bubble span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-bubble span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dot-pulse {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+        .system-info {
+            font-size: 0.8em;
+            color: var(--color-text-secondary);
+            text-align: center;
+            margin-top: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background-color: var(--color-surface);
+            margin: 5% auto;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--color-divider);
+            padding-bottom: 16px;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+        .close-modal-btn {
+            color: var(--color-text-secondary);
+            font-size: 2em;
+            font-weight: 300;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .close-modal-btn:hover {
+            color: var(--color-text-primary);
+        }
+        .modal-menu-content {
+            background-color: var(--color-surface);
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 280px;
+        }
+        .modal-menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .modal-menu-list li {
+            margin-bottom: 8px;
+        }
+        .modal-menu-list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            background-color: transparent;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--color-text-primary);
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        .modal-menu-list a:hover {
+            background-color: var(--color-divider);
+        }
+        .modal-menu-list a i {
+            font-size: 1.2em;
+            color: var(--color-text-secondary);
+        }
+        .history-list {
+            list-style: none;
+            padding: 0;
+        }
+        .history-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .history-list li a {
+            flex-grow: 1;
+            padding: 12px;
+            background-color: var(--color-divider);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--color-text-primary);
+            transition: background-color 0.2s ease;
+        }
+        .history-list li a:hover {
+            background-color: #d1d1d6;
+        }
+        .history-list li .btn-delete {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1em;
+            margin-left: 8px;
+            transition: color 0.2s ease;
+        }
+        .history-list li .btn-delete:hover {
+            color: #a0212f;
+        }
+        .new-chat-btn-modal {
+            display: block;
+            width: fit-content;
+            padding: 10px 20px;
+            background-color: var(--color-brand);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background-color 0.2s ease;
+        }
+        .new-chat-btn-modal:hover {
+            background-color: var(--color-brand-dark);
+        }
+        .confirm-modal-content {
+            text-align: center;
+            padding: 30px;
+        }
+        .confirm-modal-content h2 {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+        .confirm-modal-content p {
+            font-size: 1em;
+            margin-bottom: 25px;
+            color: var(--color-text-secondary);
+        }
+        .confirm-modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .confirm-modal-buttons button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        #confirm-delete-btn {
+            background-color: #ff3b30;
+            color: white;
+        }
+        #confirm-delete-btn:hover {
+            background-color: #c72c20;
+        }
+        #cancel-delete-btn {
+            background-color: var(--color-divider);
+            color: var(--color-text-primary);
+        }
+        #cancel-delete-btn:hover {
+            background-color: #d1d1d6;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.4); }
+            70% { box-shadow: 0 0 0 16px rgba(52, 199, 89, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+        }
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+            .header-brand {
+                font-size: 1.1em;
+            }
+            .chat-box, .chat-input {
+                max-width: 100%;
+                margin: 0 10px;
+            }
+            .chat-input {
+                padding: 12px 15px;
+            }
+
+            .start-idea-flow {
+        text-align: center;
+        margin-top: 20px;
+    }
+    .cta-idea-btn {
+        background: none;
+        border: 1px solid var(--color-divider);
+        color: var(--color-text-primary);
+        font-size: 1em;
+        font-weight: 500;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .cta-idea-btn:hover {
+        background-color: var(--color-surface);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+    .cta-idea-btn i {
+        margin-right: 8px;
+        color: var(--color-brand);
+    }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button id="menu-btn" class="header-menu-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="header-brand">GreennFlow</div>
+    </div>
+    
+    <div class="chat-main-content">
+        <div class="welcome-message" id="welcome-message">
+        </div>
+    <div class="start-idea-flow" id="start-idea-flow-btn">
+        <button class="cta-idea-btn"><i class="fas fa-lightbulb"></i> Iniciar Flow de Ideias</button>
+    </div>
+        <div class="chat-box" id="chat-box">
+            {% for conv in conversations %}
+                <div class="message user-message">
+                    <div class="message-bubble">{{ conv.user_question }}</div>
+                </div>
+                <div class="message assistant-message">
+                    <div class="message-bubble">{{ conv.assistant_response }}</div>
+                    <button class="audio-btn" data-text="{{ conv.assistant_response }}"><i class="fas fa-volume-up"></i></button>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="chat-input">
+            <input type="text" id="user-input" placeholder="Digite sua pergunta...">
+            <button id="mic-btn" class="integrated-btn"><i class="fas fa-microphone"></i></button>
+            <button id="send-btn" class="integrated-btn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <div class="system-info">
+            <p>O Flow pode cometer erros. Verifique informações importantes. Tempo de resposta: ~2 minutos.</p>
+        </div>
+    </div>
+
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Histórico de Conversas</h2>
+                <span class="close-modal-btn" id="close-history-modal">&times;</span>
+            </div>
+            <a href="{{ url_for('index') }}" class="new-chat-btn-modal">Novo Chat</a>
+            <ul class="history-list" id="chat-list">
+                {% for chat in all_chats %}
+                    <li>
+                        <a href="{{ url_for('index', chat_id=chat.chat_id) }}">
+                            <span>{{ chat.title or chat.chat_id }}</span>
+                        </a>
+                        <button class="btn-delete" data-chat-id="{{ chat.chat_id }}"><i class="fas fa-trash"></i></button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div id="nav-menu-modal" class="modal">
+        <div class="modal-menu-content">
+            <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
+                <h2>Menu</h2>
+                <span class="close-modal-btn" id="close-menu-modal">&times;</span>
+            </div>
+            <ul class="modal-menu-list">
+                <li>
+                    <a href="#" id="history-btn-modal">
+                        <i class="fas fa-history"></i>Histórico
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-chart-line"></i>Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('admin_panel') }}">
+                        <i class="fas fa-file-alt"></i>Políticas
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('user_management') }}">
+                        <i class="fas fa-users"></i>Usuários
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('logout') }}">
+                        <i class="fas fa-sign-out-alt"></i>Sair
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <h2>Confirmação</h2>
+            <p>Tem certeza que deseja apagar este chat? Esta ação não pode ser desfeita.</p>
+            <div class="confirm-modal-buttons">
+                <button id="cancel-delete-btn">Cancelar</button>
+                <button id="confirm-delete-btn">Apagar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="alert-modal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <h2 id="alert-modal-title"></h2>
+            <p id="alert-modal-message"></p>
+            <div class="confirm-modal-buttons">
+                <button id="close-alert-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Lógica de leitura de voz
+            const synth = window.speechSynthesis;
+            let voices = [];
+            let ptVoice = null;
+            
+            function populateVoiceList() {
+                voices = synth.getVoices();
+                ptVoice = voices.find(voice => voice.lang.startsWith('pt'));
+                if (!ptVoice) {
+                    console.warn('Nenhuma voz em português encontrada, usando a voz padrão.');
+                }
+            }
+            
+            populateVoiceList();
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = populateVoiceList;
+            }
+            
+            window.speak = function(text) {
+                if (synth.speaking || !text || text.trim() === '') {
+                    return;
+                }
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (ptVoice) {
+                    utterance.voice = ptVoice;
+                }
+                synth.speak(utterance);
+            };
+
+            // Elementos DOM
+            const chatBox = document.getElementById("chat-box");
+            const userInput = document.getElementById("user-input");
+            const sendBtn = document.getElementById("send-btn");
+            const micBtn = document.getElementById("mic-btn");
+            const welcomeMessageEl = document.getElementById("welcome-message");
+            const currentChatId = "{{ current_chat_id or '' }}";
+            let chatToDeleteId = null;
+
+            // Modais
+            const historyModal = document.getElementById("history-modal");
+            const navMenuModal = document.getElementById("nav-menu-modal");
+            const deleteConfirmModal = document.getElementById("delete-confirm-modal");
+            const alertModal = document.getElementById("alert-modal");
+            
+            // Botões que abrem/fecham modais
+            const menuBtn = document.getElementById("menu-btn");
+            const historyBtn = document.getElementById("history-btn-modal");
+            const closeHistoryModalBtn = document.getElementById("close-history-modal");
+            const closeMenuModalBtn = document = document.getElementById("close-menu-modal");
+            const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+            const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
+            const closeAlertBtn = document.getElementById("close-alert-btn");
+
+            // Lógica para a mensagem de boas-vindas
+            function getGreeting() {
+                const now = new Date();
+                const hour = now.getHours();
+                const username = "{{ user.username }}";
+                let greeting = "";
+
+                if (hour >= 5 && hour < 12) {
+                    greeting = "Bom dia";
+                } else if (hour >= 12 && hour < 18) {
+                    greeting = "Boa tarde";
+                } else {
+                    greeting = "Boa noite";
+                }
+                return `${greeting}, ${username}. Sou o Flow, seu assistente de TI e processos da Greenn.`;
+            }
+
+            if (!currentChatId) {
+                welcomeMessageEl.textContent = getGreeting();
+            } else {
+                welcomeMessageEl.style.display = 'none';
+            }
+            
+            // Lógica para o reconhecimento de voz
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+            let isRecording = false;
+
+            if (recognition) {
+                recognition.lang = 'pt-BR';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onresult = function(event) {
+                    const speechResult = event.results[0][0].transcript;
+                    userInput.value = speechResult;
+                    sendMessage();
+                };
+                recognition.onspeechend = function() {
+                    micBtn.classList.remove('recording');
+                    isRecording = false;
+                };
+                recognition.onerror = function(event) {
+                    micBtn.classList.remove('recording');
+                    isRecording = false;
+                    console.error('Speech recognition error:', event.error);
+                };
+
+                micBtn.addEventListener('click', function() {
+                    if (!isRecording) {
+                        recognition.start();
+                        micBtn.classList.add('recording');
+                        isRecording = true;
+                    } else {
+                        recognition.stop();
+                        micBtn.classList.remove('recording');
+                        isRecording = false;
+                    }
+                });
+            } else {
+                micBtn.style.display = 'none';
+                console.warn('Speech Recognition API não suportada neste navegador.');
+            }
+
+            // Função para adicionar uma nova bolha de mensagem ao chat
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement("div");
+                messageDiv.classList.add("message", sender + "-message");
+                const bubbleDiv = document.createElement("div");
+                bubbleDiv.classList.add("message-bubble");
+                bubbleDiv.textContent = text;
+                messageDiv.appendChild(bubbleDiv);
+                chatBox.appendChild(messageDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+                return messageDiv;
+            }
+
+            // Função para mostrar o modal de alerta
+            function showAlert(title, message) {
+                document.getElementById('alert-modal-title').innerText = title;
+                document.getElementById('alert-modal-message').innerText = message;
+                alertModal.style.display = 'block';
+            }
+            
+            async function sendMessage() {
+                const question = userInput.value.trim();
+                if (!question) return;
+
+                addMessage(question, "user");
+                userInput.value = "";
+                sendBtn.disabled = true;
+                
+                const loadingMessage = document.createElement('div');
+                loadingMessage.classList.add('message', 'assistant-message', 'loading-bubble');
+                const loadingBubble = document.createElement('div');
+                loadingBubble.classList.add('message-bubble');
+                loadingBubble.innerHTML = `<span></span><span></span><span></span>`;
+                loadingMessage.appendChild(loadingBubble);
+                chatBox.appendChild(loadingMessage);
+                chatBox.scrollTop = chatBox.scrollHeight;
+
+                try {
+                    const response = await fetch("{{ url_for('chat') }}", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ question: question, chat_id: currentChatId || null })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        loadingMessage.remove();
+                        const assistantMessage = addMessage(data.response, "assistant");
+                        const audioBtn = document.createElement('button');
+                        audioBtn.classList.add('audio-btn');
+                        audioBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                        audioBtn.addEventListener('click', () => window.speak(data.response));
+                        assistantMessage.appendChild(audioBtn);
+                        if (!currentChatId && data.chat_id) {
+                            window.location.href = `{{ url_for('index', chat_id='temp_id') }}`.replace('temp_id', data.chat_id);
+                        }
+                    } else {
+                        loadingMessage.remove();
+                        addMessage("Erro: " + data.error, "assistant");
+                        showAlert('Erro', data.error);
+                    }
+                } catch (error) {
+                    loadingMessage.remove();
+                    addMessage("Desculpe, houve um erro ao comunicar com o assistente.", "assistant");
+                    showAlert('Erro', 'Houve um erro ao comunicar com o assistente. Por favor, tente novamente.');
+                    console.error("Erro na requisição:", error);
+                } finally {
+                    sendBtn.disabled = false;
+                }
+            }
+
+            sendBtn.addEventListener("click", sendMessage);
+            userInput.addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    sendMessage();
+                }
+            });
+
+            // Eventos para abrir e fechar modais
+            window.onclick = function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = "none";
+                }
+            };
+            
+            menuBtn.addEventListener("click", function() {
+                navMenuModal.style.display = "block";
+            });
+
+            historyBtn.addEventListener("click", function(event) {
+                event.preventDefault();
+                navMenuModal.style.display = "none";
+                historyModal.style.display = "block";
+            });
+
+            closeHistoryModalBtn.addEventListener("click", function() {
+                historyModal.style.display = "none";
+            });
+
+            closeMenuModalBtn.addEventListener("click", function() {
+                navMenuModal.style.display = "none";
+            });
+
+            closeAlertBtn.addEventListener("click", function() {
+                alertModal.style.display = "none";
+            });
+
+            // Lógica para apagar chat com modal de confirmação
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener("click", function(event) {
+                    event.preventDefault();
+                    chatToDeleteId = this.getAttribute('data-chat-id');
+                    deleteConfirmModal.style.display = "block";
+                });
+            });
+
+            cancelDeleteBtn.addEventListener("click", function() {
+                deleteConfirmModal.style.display = "none";
+            });
+
+            confirmDeleteBtn.addEventListener("click", async function() {
+                if (chatToDeleteId) {
+                    try {
+                        const response = await fetch(`/delete_chat/${chatToDeleteId}`, { method: 'POST' });
+                        const result = await response.json();
+                        showAlert(result.success ? 'Sucesso' : 'Erro', result.message);
+                        if (result.success) {
+                            setTimeout(() => {
+                                window.location.href = "{{ url_for('index') }}";
+                            }, 1500);
+                        }
+                    } catch (error) {
+                        console.error('Erro ao apagar chat:', error);
+                        showAlert('Erro', 'Houve um erro ao apagar o chat.');
+                    }
+                }
+                deleteConfirmModal.style.display = "none";
+            });
+            
+            // Adiciona evento de clique para os botões de áudio nas bolhas de conversa existentes
+            document.querySelectorAll('.audio-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const textToSpeak = btn.getAttribute('data-text');
+                    window.speak(textToSpeak);
+                });
+            });
+            
+            if (currentChatId) {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+
+        
+    </script>
+</body>
+</html>

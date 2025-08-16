@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | GreennFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Estilos CSS para um visual mais discreto e minimalista */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8;
+            margin: 0;
+            padding: 0;
+            color: #444;
+        }
+        .navbar {
+            background-color: #ffffff;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .nav-brand {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #0056b3;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        .nav-item {
+            color: #888;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-item:hover {
+            color: #0056b3;
+        }
+        .nav-item.active {
+            color: #0056b3;
+        }
+        .nav-item.active::after {
+            content: '';
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: #0056b3;
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .admin-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            color: #0056b3;
+        }
+        .dashboard-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease;
+            border-left: 3px solid #0056b3;
+        }
+        .summary-card:hover {
+            transform: translateY(-3px);
+        }
+        .summary-card h3 {
+            margin-top: 0;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+        }
+        .summary-card p {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 8px 0 0;
+            color: #0056b3;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 25px;
+        }
+        .dual-column-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .chart-container, .table-section {
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .chart-container h2, .table-section h2 {
+            margin-top: 0;
+            font-size: 1.3em;
+            color: #0056b3;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+        .table-section {
+            margin-top: 30px;
+        }
+        .table-controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        .table-controls input {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            width: 250px;
+            font-size: 0.9em;
+            transition: box-shadow 0.3s ease;
+        }
+        .table-controls input:focus {
+            box-shadow: 0 0 4px rgba(0, 51, 102, 0.4);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: left;
+            font-size: 0.85em;
+        }
+        th {
+            background-color: #fafafa;
+            color: #666;
+            font-weight: 500;
+        }
+        tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+        .ranking-trophy {
+            font-size: 1.1em;
+            margin-right: 4px;
+        }
+        .trophy-gold { color: gold; }
+        .trophy-silver { color: silver; }
+        .trophy-bronze { color: #cd7f32; }
+        @media (max-width: 768px) {
+            .dual-column-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-brand">GreennFlow</div>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-item">Chat</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-item active">Dashboard</a>
+            <a href="{{ url_for('admin_panel') }}" class="nav-item">Políticas</a>
+            <a href="{{ url_for('user_management') }}" class="nav-item">Usuários</a>
+            <a href="{{ url_for('logout') }}" class="nav-item">Sair</a>
+        </div>
+    </div>
+    
+    <div class="content-wrapper">
+        <div class="admin-header">
+            <h1>Dashboard</h1>
+            <span>Bem-vindo, {{ user.username }}!</span>
+        </div>
+        <div class="dashboard-summary">
+            <div class="summary-card">
+                <h3>Total de Usuários</h3>
+                <p id="total-users">...</p>
+            </div>
+            <div class="summary-card">
+                <h3>Total de Conversas</h3>
+                <p id="total-conversations">...</p>
+            </div>
+        </div>
+        
+        <div class="dual-column-grid">
+            <div class="chart-container">
+                <h2>Uso por Dia da Semana</h2>
+                <canvas id="usage-by-day-chart"></canvas>
+            </div>
+            <div class="table-section">
+                <h2>Usuários Mais Ativos</h2>
+                <table id="top-users-table">
+                    <thead>
+                        <tr>
+                            <th>Ranking</th>
+                            <th>Usuário</th>
+                            <th>Conversas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-users-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="table-section">
+                <h2>Histórico de Interações</h2>
+                <div class="table-controls">
+                    <input type="text" id="search-input" placeholder="Pesquisar perguntas e respostas...">
+                </div>
+                <div class="table-container">
+                    <table id="conversations-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuário</th>
+                                <th>Pergunta</th>
+                                <th>Resposta do Assistente</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody id="conversations-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch("{{ url_for('dashboard_data') }}")
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('total-users').textContent = data.total_users;
+                    document.getElementById('total-conversations').textContent = data.total_conversations;
+
+                    const usageByDayCtx = document.getElementById('usage-by-day-chart').getContext('2d');
+                    new Chart(usageByDayCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: data.by_day_labels,
+                            datasets: [{
+                                label: 'Conversas',
+                                data: data.by_day_counts,
+                                backgroundColor: 'rgba(0, 86, 179, 0.6)',
+                                borderColor: 'rgba(0, 86, 179, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                    });
+
+                    const topUsersTableBody = document.getElementById('top-users-table-body');
+                    topUsersTableBody.innerHTML = '';
+                    data.by_user_labels.forEach((label, index) => {
+                        const row = document.createElement('tr');
+                        let rankHtml = '';
+                        if (index === 0) {
+                            rankHtml = '<i class="fas fa-trophy ranking-trophy trophy-gold"></i>';
+                        } else if (index === 1) {
+                            rankHtml = '<i class="fas fa-trophy ranking-trophy trophy-silver"></i>';
+                        } else if (index === 2) {
+                            rankHtml = '<i class="fas fa-trophy ranking-trophy trophy-bronze"></i>';
+                        } else {
+                            rankHtml = `${index + 1}.`;
+                        }
+
+                        row.innerHTML = `
+                            <td>${rankHtml}</td>
+                            <td>${label}</td>
+                            <td>${data.by_user_counts[index]}</td>
+                        `;
+                        topUsersTableBody.appendChild(row);
+                    });
+                })
+                .catch(error => console.error('Erro ao buscar dados do dashboard:', error));
+            
+            let allConversations = [];
+            const tableBody = document.getElementById('conversations-table-body');
+            const searchInput = document.getElementById('search-input');
+
+            fetch("{{ url_for('get_conversations') }}")
+                .then(response => response.json())
+                .then(data => {
+                    allConversations = data;
+                    renderTable(allConversations);
+                })
+                .catch(error => console.error('Erro ao buscar conversas:', error));
+
+            function renderTable(conversations) {
+                tableBody.innerHTML = '';
+                conversations.forEach(conv => {
+                    const row = document.createElement('tr');
+                    const formattedDate = new Date(conv.created_at).toLocaleString('pt-BR');
+                    row.innerHTML = `
+                        <td>${conv.id}</td>
+                        <td>${conv.username}</td>
+                        <td>${conv.user_question}</td>
+                        <td>${conv.assistant_response}</td>
+                        <td>${formattedDate}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            searchInput.addEventListener('keyup', function() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const filteredConversations = allConversations.filter(conv => 
+                    conv.user_question.toLowerCase().includes(searchTerm) ||
+                    conv.assistant_response.toLowerCase().includes(searchTerm) ||
+                    conv.username.toLowerCase().includes(searchTerm)
+                );
+                renderTable(filteredConversations);
+            });
+        });
+    </script>
+</body>
+</html>

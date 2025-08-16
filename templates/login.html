@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | GreennFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-background: #f8f8f8;
+            --color-surface: #ffffff;
+            --color-text-primary: #1c1c1e;
+            --color-text-secondary: #8e8e93;
+            --color-brand: #0056b3;
+            --color-brand-dark: #003366;
+            --color-divider: #e5e5ea;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .split-screen-container {
+            display: flex;
+            width: 90%;
+            max-width: 1100px;
+            height: 90vh;
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+            position: relative;
+        }
+        .form-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            animation: fadeInUp 1s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .background-section {
+            flex: 1;
+            background: linear-gradient(-45deg, #003366, #1c1c1e, #003366, #1c1c1e);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite, fadeIn 1.5s forwards;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+        .logo-flow {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #f0f2f5;
+        }
+        .marketing-slogan {
+            font-size: 1.2em;
+            font-weight: 300; /* Mais leve para elegância */
+            margin: 0;
+            opacity: 0.9;
+        }
+        .form-card {
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+        }
+        .card-header {
+            margin-bottom: 25px;
+        }
+        .card-header h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin: 0;
+        }
+        .card-header p {
+            color: var(--color-text-secondary);
+            margin: 5px 0 0;
+            font-size: 0.9em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-divider);
+            box-sizing: border-box;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+            font-size: 1em;
+            color: var(--color-text-primary);
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-brand);
+            box-shadow: 0 0 0 3px rgba(10, 122, 255, 0.1);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background-color: var(--color-brand);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .btn-submit:hover {
+            background-color: var(--color-brand-dark);
+            transform: translateY(-2px);
+        }
+        .card-footer {
+            margin-top: 25px;
+            font-size: 0.9em;
+            color: var(--color-text-secondary);
+        }
+        .card-footer a {
+            color: var(--color-brand);
+            text-decoration: none;
+            font-weight: 600;
+            transition: text-decoration 0.2s ease;
+        }
+        .card-footer a:hover {
+            text-decoration: underline;
+        }
+        .flash-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 0.9em;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+        .flash-message.success {
+            background-color: #e6f7e9;
+            color: #19692c;
+            border: 1px solid #c8e6ca;
+        }
+        .flash-message.danger {
+            background-color: #ffe6e6;
+            color: #990000;
+            border: 1px solid #ffc8c8;
+        }
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .split-screen-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 90vh;
+            }
+            .background-section {
+                display: none;
+            }
+            .form-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-screen-container">
+        <div class="form-section">
+            <div class="form-card">
+                <div class="card-header">
+                    <h2>Acesse sua conta</h2>
+                    <p>Por favor, faça login para continuar.</p>
+                </div>
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="flash-message {{ category }}">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('login') }}" method="post">
+                    <div class="form-group">
+                        <label for="username">Usuário</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Entrar</button>
+                </form>
+                <p class="card-footer">Não tem uma conta? <a href="{{ url_for('register') }}">Cadastre-se aqui.</a></p>
+                <p class="card-footer"> Esqueceu sua senha? <a href="{{ url_for('forgot_password') }}">Recuperar.</a>
+                </p>
+            </div>
+        </div>
+        <div class="background-section">
+            <h1 class="logo-flow">GreennFlow</h1>
+            <p class="marketing-slogan">Menos complicação.<br>Mais resultado.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    setTimeout(() => message.style.display = 'none', 500);
+                }, 5000); // 5 segundos
+            });
+        });
+    </script>
+</body>
+</html>

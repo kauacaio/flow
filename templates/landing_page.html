@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreennFlow | A Gestão Inteligente de Processos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-background: #f8f8f8;
+            --color-surface: #ffffff;
+            --color-text-primary: #1c1c1e;
+            --color-text-secondary: #8e8e93;
+            --color-brand: #0056b3;
+            --color-brand-dark: #003366;
+            --color-divider: #e5e5ea;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--color-background);
+            margin: 0;
+            padding: 0;
+            color: var(--color-text-primary);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 0;
+        }
+        .logo {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .logo:hover {
+            color: var(--color-brand);
+        }
+        .cta-header {
+            padding: 10px 25px;
+            background-color: var(--color-brand);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+        .cta-header:hover {
+            background-color: var(--color-brand-dark);
+            transform: translateY(-2px);
+        }
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 100px;
+            padding: 120px 0;
+        }
+        .hero-content {
+            text-align: left;
+            opacity: 0;
+            animation: fadeInUp 1s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .hero-title {
+            font-size: 3em;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+        .hero-subtitle {
+            font-size: 1.1em;
+            font-weight: 300;
+            color: var(--color-text-secondary);
+            margin-bottom: 40px;
+        }
+        .cta-hero {
+            padding: 15px 40px;
+            background-color: var(--color-brand);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.2s ease;
+        }
+        .cta-hero:hover {
+            background-color: var(--color-brand-dark);
+            transform: translateY(-2px);
+        }
+        .hero-visual {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            animation: fadeInUp 1s forwards 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .animated-shape {
+            width: 250px;
+            height: 250px;
+            background: rgba(0, 86, 179, 0.05);
+            border-radius: 50%;
+            position: absolute;
+            animation: pulse 4s infinite, rotate 20s linear infinite;
+        }
+        .animated-shape::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 86, 179, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 3s infinite reverse;
+        }
+        .features-section {
+            padding: 120px 0;
+            text-align: center;
+        }
+        .section-title {
+            font-size: 2.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .section-subtitle {
+            font-size: 1em;
+            font-weight: 300;
+            color: var(--color-text-secondary);
+            max-width: 700px;
+            margin: 0 auto 80px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 60px;
+        }
+        .feature-item {
+            text-align: center;
+            background-color: var(--color-surface);
+            padding: 40px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeInUp 1s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .feature-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .feature-icon-container {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 70px;
+            height: 70px;
+            background-color: rgba(0, 86, 179, 0.1);
+            border-radius: 50%;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .feature-item:hover .feature-icon-container {
+            background-color: var(--color-brand);
+        }
+        .feature-icon-container i {
+            font-size: 2em;
+            color: var(--color-brand);
+            transition: color 0.3s ease;
+        }
+        .feature-item:hover .feature-icon-container i {
+            color: white;
+        }
+        .feature-item h3 {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .feature-item p {
+            font-size: 0.95em;
+            font-weight: 300;
+            color: var(--color-text-secondary);
+        }
+        .cta-section {
+            padding: 150px 0;
+            text-align: center;
+        }
+        .cta-section h2 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+        .footer {
+            background-color: var(--color-text-primary);
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+        .footer-logo {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.2s ease;
+        }
+        .footer-links a:hover {
+            color: var(--color-brand);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px rgba(0, 86, 179, 0.1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(0, 86, 179, 0.2); }
+            100% { transform: scale(1); box-shadow: 0 0 15px rgba(0, 86, 179, 0.1); }
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @media (max-width: 992px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+                gap: 50px;
+                text-align: center;
+            }
+            .hero-content {
+                order: 1;
+            }
+            .hero-visual {
+                order: -1;
+                margin-bottom: 30px;
+            }
+        }
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5em; }
+            .hero-subtitle { font-size: 1em; }
+            .section-title { font-size: 1.8em; }
+            .features-grid { grid-template-columns: 1fr; }
+            .container { padding: 0 15px; }
+            .header { padding: 20px 0; }
+            .hero-section { padding: 80px 0; }
+            .features-section, .cta-section { padding: 80px 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="#" class="logo">GreennFlow</a>
+            <a href="{{ url_for('login') }}" class="cta-header">Login</a>
+        </header>
+    </div>
+
+    <main>
+        <section class="hero-section container">
+            <div class="hero-content">
+                <h1 class="hero-title">A inteligência que simplifica sua gestão.</h1>
+                <p class="hero-subtitle">
+                    GreennFlow é o seu assistente de IA. Descomplique processos complexos, tenha respostas instantâneas e otimize sua rotina de trabalho com elegância.
+                </p>
+                <a href="{{ url_for('register') }}" class="cta-hero">Experimente Agora</a>
+            </div>
+            <div class="hero-visual">
+                <div class="animated-shape"></div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="container">
+                <h2 class="section-title">Soluções para o seu fluxo de trabalho</h2>
+                <p class="section-subtitle">
+                    Desenhadas para a simplicidade e com o poder da inteligência artificial.
+                </p>
+                <div class="features-grid">
+                    <div class="feature-item" style="animation-delay: 0.1s;">
+                        <div class="feature-icon-container">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3>Assistente de IA Pessoal</h3>
+                        <p>Respostas instantâneas e personalizadas para as dúvidas da sua equipe, baseadas nas políticas internas da sua empresa.</p>
+                    </div>
+                    <div class="feature-item" style="animation-delay: 0.2s;">
+                        <div class="feature-icon-container">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <h3>Otimização de Processos</h3>
+                        <p>Analise, otimize e automatize fluxos de trabalho com o poder da inteligência artificial. Sem burocracia, sem espera.</p>
+                    </div>
+                    <div class="feature-item" style="animation-delay: 0.3s;">
+                        <div class="feature-icon-container">
+                            <i class="fas fa-shield-check"></i>
+                        </div>
+                        <h3>Segurança e Controle</h3>
+                        <p>Garanta que as políticas internas sejam seguidas, com total segurança e controle sobre os dados e acessos da sua equipe.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="container">
+                <h2 class="section-title">Pronto para a mudança?</h2>
+                <a href="{{ url_for('register') }}" class="cta-hero">Cadastre-se Grátis</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-logo">GreennFlow</div>
+            <div class="footer-links">
+                <a href="#">Sobre Nós</a>
+                <a href="#">Contato</a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}GreennFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    {% block head_extras %}{% endblock %}
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-brand">GreennFlow</div>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">Chat</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+                {% if session.get('role') in ['super_admin', 'admin'] %}
+                    <a href="{{ url_for('admin_panel') }}" class="nav-item {% if request.endpoint == 'admin_panel' %}active{% endif %}">Políticas</a>
+                    <a href="{{ url_for('user_management') }}" class="nav-item {% if request.endpoint == 'user_management' %}active{% endif %}">Usuários</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="nav-item">Sair</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-item">Entrar</a>
+                <a href="{{ url_for('register') }}" class="nav-item">Registar</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="content-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
